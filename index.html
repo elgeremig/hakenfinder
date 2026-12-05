@@ -130,7 +130,7 @@
   .rod .n{font-weight:600}
   .rod .r{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3)}
   .pill{font-family:var(--f-mono);font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
-  .pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+  .pill.ok{color:var(--ok)} .pill.mid{color:var(--ink-2)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
   /* Umrechner */
   .conv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
   .fld{display:flex;align-items:baseline;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;cursor:text}
@@ -270,7 +270,7 @@
     <div class="presets" id="presets" role="group" aria-label="Gängige Ködergrößen in Inch" style="margin-top:8px"></div>
   </section>
 
-  <footer>Haken und Köpfe 1:1 aus den Zeck-Produkttabellen (Stand 15.10.2026). Shop-Größen geprüft am 22.11.2026, Ruten am 05.12.2026. Wurfgewicht = Kopf + Köder. 1 Inch = 2,54 cm.<br>Privat erstellt, inoffiziell – kein Angebot von Barsch-Alarm oder Zeck.<br>Version 2026-12-05-1</footer>
+  <footer>Haken und Köpfe 1:1 aus den Zeck-Produkttabellen (Stand 15.10.2026). Shop-Größen geprüft am 22.11.2026, Ruten am 05.12.2026. Wurfgewicht = Kopf + Köder. 1 Inch = 2,54 cm.<br>¹ Lunamis „ideal“: Erfahrungswerte von Besitzern im Barsch-Alarm-Forum (Vorgängermodell), keine Shimano-Angabe. Bei den Zeck-Ruten ist „ideal“ Zecks eigenes „ideales Ködergewicht“.<br>Privat erstellt, inoffiziell – kein Angebot von Barsch-Alarm oder Zeck.<br>Version 2026-12-05-3</footer>
 </div>
 
 <script>
@@ -348,7 +348,7 @@ const HT = [
 const RODS = [
   {n:"BA Spin L 201 | 10", r:"Twitch & Play · ideal 3–10 g · max. 14 g", lo:3, hi:10, max:14},
   {n:"BA Spin M 238 | 21", r:"Search & Jig · ideal 7–21 g · max. 26 g", lo:7, hi:21, max:26},
-  {n:"Shimano 26 Lunamis S86M", r:"Köder 7–35 g · Jig max. 45 g", lo:7, hi:35, max:45},
+  {n:"Shimano 26 Lunamis S86M", r:"ideal 10–18 g¹ · Köder 7–35 g · Jig max. 45 g", lo:7, hi:35, max:45, sweet:[10,18]},
 ];
 const ALL = D.flatMap((d,fi) => d.sizes.map((z,si) => ({fi, si, fam:d.fam, z})));
 const rank = s => { const m = String(s).match(/#(\d+)(\/0)?/); return m ? (m[2] ? +m[1] : -m[1]) : 0; };
@@ -442,7 +442,10 @@ function render(){
     ${notes}`;
 
   const head = HEADS[st.h], tot = Math.round((head + z.g) * 10) / 10;
-  const verdict = r => tot < r.lo ? ["warn","zu leicht"] : tot <= r.hi ? ["ok","ideal"] : tot <= r.max ? ["warn","Reserve"] : ["bad","zu schwer"];
+  const verdict = r => tot < r.lo ? ["warn","zu leicht"]
+    : r.sweet && tot >= r.sweet[0] && tot <= r.sweet[1] ? ["ok","ideal"]
+    : tot <= r.hi ? (r.sweet ? ["mid","geht"] : ["ok","ideal"])
+    : tot <= r.max ? ["warn","Reserve"] : ["bad","zu schwer"];
   $("calc").innerHTML = `
     <div class="sum"><span class="eq">${fmt(head)} g Kopf + ${fmt(z.g)} g Köder</span><span class="tot">${fmt(tot)} g</span></div>
     ${RODS.map(r => { const v = verdict(r); return `<div class="rod"><div><div class="n">${r.n}</div><div class="r">${r.r}</div></div><span class="pill ${v[0]}">${v[1]}</span></div>`; }).join("")}`;
